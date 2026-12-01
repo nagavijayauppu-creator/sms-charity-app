@@ -328,7 +328,7 @@ export default function ProgramWorkflowDetails({ programId }) {
           </Form>
         )}
         {mediaMessage && <p className="mb-0" role="status">{mediaMessage}</p>}
-        <ProgramMediaGallery programId={programId} files={media} />
+        <ProgramMediaGallery files={media} />
       </section>
 
       <ActivityHistory activities={activities} />

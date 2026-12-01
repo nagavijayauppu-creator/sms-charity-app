@@ -195,3 +195,35 @@
     min-height: 2.75rem;
   }
 }
+.mobile-member-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mobile-member-avatar {
+  flex-shrink: 0;
+}
+
+.mobile-member-photo,
+.mobile-member-photo-placeholder {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.mobile-member-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.mobile-member-info {
+  min-width: 0;
+}

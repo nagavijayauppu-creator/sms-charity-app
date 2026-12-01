@@ -15,3 +15,4 @@ const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "
 export const formatProgramAmount = (amount) => currency.format(amount ?? 0);
 
 export const programError = (error, fallback) => error.response?.data?.message || fallback;
+

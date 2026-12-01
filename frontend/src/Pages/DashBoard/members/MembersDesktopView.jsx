@@ -1,5 +1,5 @@
 import { Alert, Badge, Card, Form, Spinner } from "react-bootstrap";
-import { FaPlus, FaEdit, FaArchive, FaTrashRestore, FaSearch, FaEye } from "react-icons/fa";
+import { FaPlus, FaEdit, FaArchive, FaTrashRestore, FaSearch, FaEye ,FaUser} from "react-icons/fa";
 import SButton from "../../../components/shared/Button/Button";
 import TablePagination from "../../../components/shared/Pagination/TablePagination";
 import STable from "../../../components/shared/Table/STable";
@@ -21,6 +21,25 @@ export default function MembersDesktopView({ model, onViewMember, highlightedId 
       label: "Member ID",
       render: (member) => <span className="dashboard-record-id">{member.memberId || "N/A"}</span>,
     },
+    {
+  key: "photo",
+  label: "Photo",
+  render: (member) => (
+    <div className="member-table-avatar">
+      {member.photo ? (
+        <img
+          src={member.photo}
+          alt={`${member.fullName} profile`}
+          className="member-table-photo"
+        />
+      ) : (
+        <div className="member-table-photo-placeholder">
+          {member.fullName?.charAt(0)?.toUpperCase() || <FaUser />}
+        </div>
+      )}
+    </div>
+  ),
+},
     {
       key: "fullName",
       label: "Member",

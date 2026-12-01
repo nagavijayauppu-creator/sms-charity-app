@@ -5,7 +5,9 @@ import { bloodGroups } from "./memberOptions";
 export default function MemberFormDialog({ model }) {
   const {
     isModalOpen, closeModal, saving, editingId, formData, validationErrors,
-    handleInputChange, handleBlur, handleSubmit,
+    handleInputChange, handleBlur, handleSubmit,selectedPhoto,
+  photoPreview,
+  handlePhotoChange,
   } = model;
 
   return (
@@ -32,6 +34,7 @@ export default function MemberFormDialog({ model }) {
         </div>
       </Modal.Header>
       <Modal.Body as={Form} id="member-form" className="dashboard-form" onSubmit={handleSubmit} noValidate>
+       
         {/* FULL NAME */}
         <Form.Group className="modal-field" controlId="member-fullName">
           <Form.Label className="modal-label">
@@ -226,6 +229,45 @@ export default function MemberFormDialog({ model }) {
             maxLength={6}
           />
         </Form.Group>
+         {/* MEMBER PHOTO */}
+<Form.Group className="modal-field dashboard-form-full-width" controlId="member-photo">
+  <Form.Label className="modal-label">
+    Member Photo <span className="text-muted">(Optional)</span>
+  </Form.Label>
+
+  {photoPreview && (
+    <div className="mb-3">
+      <img
+        src={photoPreview}
+        alt="Member preview"
+        style={{
+          width: "110px",
+          height: "110px",
+          objectFit: "cover",
+          borderRadius: "50%",
+          border: "2px solid #dee2e6",
+        }}
+      />
+    </div>
+  )}
+
+  <Form.Control
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    onChange={handlePhotoChange}
+    disabled={saving}
+  />
+
+  <Form.Text className="text-muted">
+    JPG, PNG or WEBP. Maximum file size: 10 MB.
+  </Form.Text>
+
+  {selectedPhoto && (
+    <div className="small text-muted mt-1">
+      Selected: {selectedPhoto.name}
+    </div>
+  )}
+</Form.Group>
       </Modal.Body>
       <Modal.Footer>
         <SButton variant="outline-secondary" label="Cancel" onClick={closeModal} disabled={saving} />

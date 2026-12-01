@@ -20,22 +20,42 @@ function contributionStages(year) {
         localField: "user._id",
         foreignField: "user",
         pipeline: [
-          { $match: { donorType: "individual", status: "active", donationDate: { $gte: start, $lt: end } } },
+          {
+            $match: {
+              donorType: "individual",
+              status: "active",
+              donationDate: { $gte: start, $lt: end },
+            },
+          },
           {
             $group: {
               _id: null,
-              paise: { $sum: { $round: [{ $multiply: [{ $toDecimal: "$amount" }, 100] }, 0] } },
+              paise: {
+                $sum: {
+                  $round: [{ $multiply: [{ $toDecimal: "$amount" }, 100] }, 0],
+                },
+              },
             },
           },
         ],
         as: "annualContribution",
       },
     },
-    { $set: { annualContribution: { $ifNull: [{ $first: "$annualContribution.paise" }, 0] } } },
     {
       $set: {
-        yearlyDonatedAmount: { $toDouble: { $divide: ["$annualContribution", 100] } },
-        permanentIdCompleted: { $gte: ["$annualContribution", annualTargetPaise] },
+        annualContribution: {
+          $ifNull: [{ $first: "$annualContribution.paise" }, 0],
+        },
+      },
+    },
+    {
+      $set: {
+        yearlyDonatedAmount: {
+          $toDouble: { $divide: ["$annualContribution", 100] },
+        },
+        permanentIdCompleted: {
+          $gte: ["$annualContribution", annualTargetPaise],
+        },
       },
     },
     { $unset: "annualContribution" },
@@ -50,6 +70,7 @@ export const createMember = async (req, res) => {
       email,
       phoneNumber,
       bloodGroup,
+      photo,
       education,
       address,
       occupation,
@@ -92,6 +113,7 @@ export const createMember = async (req, res) => {
         memberId,
         phoneNumber,
         bloodGroup,
+        photo: photo || "",
         education,
         address: address || {},
         occupation,
@@ -99,7 +121,11 @@ export const createMember = async (req, res) => {
       });
 
       await recordDashboardActivity({
-        type: "member.added", recordId: memberDetails._id, code: memberId, name: user.fullName, actor: req.user._id,
+        type: "member.added",
+        recordId: memberDetails._id,
+        code: memberId,
+        name: user.fullName,
+        actor: req.user._id,
       });
 
       return res.status(201).json({
@@ -159,15 +185,32 @@ export const getAllMemberDetails = async (req, res) => {
       sort = "desc",
     } = req.query;
 
-    if (contributionYear !== undefined && (typeof contributionYear !== "string" || !/^[1-9]\d{3}$/.test(contributionYear))) {
-      return res.status(400).json({ message: "contributionYear must be a four-digit year" });
+    if (
+      contributionYear !== undefined &&
+      (typeof contributionYear !== "string" ||
+        !/^[1-9]\d{3}$/.test(contributionYear))
+    ) {
+      return res
+        .status(400)
+        .json({ message: "contributionYear must be a four-digit year" });
     }
-    const year = contributionYear === undefined ? null : Number(contributionYear);
-    if (permanentIdStatus && !["completed", "pending"].includes(permanentIdStatus)) {
-      return res.status(400).json({ message: "permanentIdStatus must be completed or pending" });
+    const year =
+      contributionYear === undefined ? null : Number(contributionYear);
+    if (
+      permanentIdStatus &&
+      !["completed", "pending"].includes(permanentIdStatus)
+    ) {
+      return res
+        .status(400)
+        .json({ message: "permanentIdStatus must be completed or pending" });
     }
     if (permanentIdStatus && year === null) {
-      return res.status(400).json({ message: "contributionYear is required when filtering by permanentIdStatus" });
+      return res
+        .status(400)
+        .json({
+          message:
+            "contributionYear is required when filtering by permanentIdStatus",
+        });
     }
 
     const pageNumber = Math.max(1, parseInt(page, 10) || 1);
@@ -301,19 +344,28 @@ export const getAllMemberDetails = async (req, res) => {
 
     if (year !== null) pipeline.push(...contributionStages(year));
     if (permanentIdStatus) {
-      pipeline.push({ $match: { permanentIdCompleted: permanentIdStatus === "completed" } });
+      pipeline.push({
+        $match: { permanentIdCompleted: permanentIdStatus === "completed" },
+      });
     }
 
     // Total count and paginated data
     pipeline.push({
       $facet: {
-        metadata: year === null ? [{ $count: "totalMembers" }] : [{
-          $group: {
-            _id: null,
-            totalMembers: { $sum: 1 },
-            permanentIdsCompletedCount: { $sum: { $cond: ["$permanentIdCompleted", 1, 0] } },
-          },
-        }],
+        metadata:
+          year === null
+            ? [{ $count: "totalMembers" }]
+            : [
+                {
+                  $group: {
+                    _id: null,
+                    totalMembers: { $sum: 1 },
+                    permanentIdsCompletedCount: {
+                      $sum: { $cond: ["$permanentIdCompleted", 1, 0] },
+                    },
+                  },
+                },
+              ],
         members: [
           { $skip: (pageNumber - 1) * limitNumber },
           { $limit: limitNumber },
@@ -345,7 +397,10 @@ export const getAllMemberDetails = async (req, res) => {
 
     const members = result[0]?.members || [];
     const totalMembers = result[0]?.metadata[0]?.totalMembers || 0;
-    const summary = { permanentIdsCompletedCount: result[0]?.metadata[0]?.permanentIdsCompletedCount ?? 0 };
+    const summary = {
+      permanentIdsCompletedCount:
+        result[0]?.metadata[0]?.permanentIdsCompletedCount ?? 0,
+    };
 
     return res.status(200).json({
       message: "Members fetched successfully",
@@ -406,6 +461,7 @@ export const updateMemberDetails = async (req, res) => {
       education,
       address,
       occupation,
+      photo,
     } = req.body;
 
     const member = await MemberDetails.findById(id);
@@ -453,6 +509,9 @@ export const updateMemberDetails = async (req, res) => {
 
     // Update MemberDetails fields
     const memberUpdates = {};
+    if (photo !== undefined) {
+      memberUpdates.photo = photo;
+    }
 
     if (phoneNumber !== undefined) {
       memberUpdates.phoneNumber = phoneNumber;
@@ -515,8 +574,11 @@ export const updateMemberDetails = async (req, res) => {
 
     if (Object.keys(userUpdates).length || Object.keys(memberUpdates).length) {
       await recordDashboardActivity({
-        type: "member.updated", recordId: updatedMember._id, code: updatedMember.memberId,
-        name: updatedMember.user?.fullName || updatedMember.memberId, actor: req.user._id,
+        type: "member.updated",
+        recordId: updatedMember._id,
+        code: updatedMember.memberId,
+        name: updatedMember.user?.fullName || updatedMember.memberId,
+        actor: req.user._id,
       });
     }
 

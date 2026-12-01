@@ -280,3 +280,51 @@
 .members-empty {
   @apply py-10 text-center text-sm font-medium text-gray-400;
 }
+.member-table-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.member-table-photo,
+.member-table-photo-placeholder {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.member-table-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 16px;
+  font-weight: 600;
+}
+.member-view-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.member-view-photo,
+.member-view-photo-placeholder {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.member-view-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 40px;
+  font-weight: 600;
+}

@@ -1,61 +1,62 @@
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 const memberDetailsSchema = new mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      ref: "User",
       required: true,
-      unique: true
+      unique: true,
     },
 
     memberId: {
       type: String,
       required: true,
       unique: true,
-      trim: true
+      trim: true,
     },
 
     phoneNumber: {
       type: String,
-      trim: true
+      trim: true,
     },
-
+    photo: {
+      type: String,
+      trim: true,
+      default: "",
+    },
     bloodGroup: {
       type: String,
-      trim: true
+      trim: true,
     },
 
     education: {
       type: String,
-      trim: true
+      trim: true,
     },
 
     address: {
-  village: { type: String, trim: true, default: '' },
-  city: { type: String, trim: true, default: '' },
-  district: { type: String, trim: true, default: '' },
-  state: { type: String, trim: true, default: '' },
-  pincode: { type: String, trim: true, default: '' }
-},
+      village: { type: String, trim: true, default: "" },
+      city: { type: String, trim: true, default: "" },
+      district: { type: String, trim: true, default: "" },
+      state: { type: String, trim: true, default: "" },
+      pincode: { type: String, trim: true, default: "" },
+    },
 
     occupation: {
       type: String,
-      trim: true
+      trim: true,
     },
 
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
-      required: true
-    }
+      ref: "User",
+      required: true,
+    },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-const MemberDetails = mongoose.model(
-  'MemberDetails',
-  memberDetailsSchema
-);
+const MemberDetails = mongoose.model("MemberDetails", memberDetailsSchema);
 
 export default MemberDetails;

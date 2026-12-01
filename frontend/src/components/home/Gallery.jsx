@@ -1,80 +1,15 @@
-import { useEffect, useState } from "react";
-import publicService from "../../services/publicServices";
 
-// Default gallery images
-const defaultPrograms = [
-  {
-    _id: "1",
-    image:
-      "https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=720&q=80",
-    title: "Food Distribution",
-    alt: "A meal served at a table",
-  },
-  {
-    _id: "2",
-    image:
-      "https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=720&q=80",
-    title: "Education Support",
-    alt: "A classroom with rows of desks",
-  },
-  {
-    _id: "3",
-    image:
-      "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=720&q=80",
-    title: "Healthcare Support",
-    alt: "A healthcare worker with a patient",
-  },
-  {
-    _id: "4",
-    image:
-      "https://images.unsplash.com/photo-1509099836639-18ba1795216d?auto=format&fit=crop&w=720&q=80",
-    title: "Child Welfare",
-    alt: "Children together outdoors",
-  },
-  {
-    _id: "5",
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=720&q=80",
-    title: "Community Support",
-    alt: "A group working together at a table",
-  },
-  {
-    _id: "6",
-    image:
-      "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=720&q=80",
-    title: "Child Development",
-    alt: "A child smiling outdoors",
-  },
-  {
-    _id: "7",
-    image:
-      "https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=720&q=80",
-    title: "Environment",
-    alt: "Green plants",
-  },
-  {
-    _id: "8",
-    image:
-      "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=720&q=80",
-    title: "Volunteers",
-    alt: "Volunteers at a community event",
-  },
-  {
-    _id: "9",
-    image:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=720&q=80",
-    title: "Nature",
-    alt: "An open landscape",
-  },
-];
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import publicService from "../../services/publicServices";
+import SButton from "../shared/Button/Button";
 
 export default function Gallery() {
-  // States
   const [programs, setPrograms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-  // Fetch Gallery API
   useEffect(() => {
     let isMounted = true;
 
@@ -85,33 +20,30 @@ export default function Gallery() {
 
         const response = await publicService.getGallery();
 
-        // Handle Axios response or direct response
-        const result = response?.data ?? response;
-
-        // Extract gallery array
-        const galleryData = Array.isArray(result?.data)
-          ? result.data
-          : Array.isArray(result?.gallery)
-            ? result.gallery
-            : Array.isArray(result)
-              ? result
-              : [];
-
-        if (!isMounted) return;
-
-        if (result?.success === false) {
-          throw new Error(result.message || "Failed to load gallery.");
+        if (response?.success === false) {
+          throw new Error(response.message || "Failed to load gallery.");
         }
 
-        setPrograms(galleryData.length > 0 ? galleryData : defaultPrograms);
+        const galleryData = Array.isArray(response?.data)
+          ? response.data
+          : [];
+
+        const imageItems = galleryData.filter(
+          (item) =>
+            item.resourceType === "image" &&
+            typeof item.fileUrl === "string" &&
+            item.fileUrl.trim() !== ""
+        );
+
+        if (isMounted) {
+          setPrograms(imageItems);
+        }
       } catch (err) {
         if (isMounted) {
-          setPrograms(defaultPrograms);
-
           setError(
             err.response?.data?.message ||
               err.message ||
-              "Unable to load gallery.",
+              "Unable to load gallery."
           );
         }
       } finally {
@@ -141,28 +73,40 @@ export default function Gallery() {
 
         {error && <p className="text-center text-danger">{error}</p>}
 
-        {!loading && (
-          <ul className="home-gallery" tabIndex={0} aria-label="Gallery photos">
-            {programs.map((item, index) => {
-              const imageUrl = "http://localhost:5000/"+item;
+        {!loading && !error && programs.length === 0 && (
+          <p className="text-center">
+            No gallery images available currently.
+          </p>
+        )}
 
-              return (
-                <li key={item._id || item.id || index}>
+        {!loading && !error && programs.length > 0 && (
+          <>
+            <ul
+              className="home-gallery"
+              tabIndex={0}
+              aria-label="Gallery photos"
+            >
+              {programs.slice(0, 4).map((item, index) => (
+                <li key={item._id || index}>
                   <img
-                    src={imageUrl}
-                    alt={
-                      item.alt ||
-                      item.title ||
-                      item.programName ||
-                      "Gallery photo"
-                    }
+                    src={item.fileUrl}
+                    alt={item.title || item.programName || "Gallery photo"}
                     loading="lazy"
                     decoding="async"
                   />
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+
+            {programs.length > 4 && (
+              <div className="text-center mt-4">
+                <SButton
+                  label="View More"
+                  onClick={() => navigate("/gallery/all")}
+                />
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>

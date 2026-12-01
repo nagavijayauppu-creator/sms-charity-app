@@ -33,7 +33,21 @@ export default function MemberViewDialog({ member, contributionYear, onClose }) 
         <Modal.Title as="h2" id="member-view-title">Member details</Modal.Title>
       </Modal.Header>
       <Modal.Body>
-        <h3 className="member-view-name">{member?.fullName || "Member"}</h3>
+  <div className="member-view-profile">
+    {member?.photo ? (
+      <img
+        src={member.photo}
+        alt={`${member.fullName || "Member"} profile`}
+        className="member-view-photo"
+      />
+    ) : (
+      <div className="member-view-photo-placeholder">
+        {member?.fullName?.charAt(0)?.toUpperCase() || "M"}
+      </div>
+    )}
+
+    <h3 className="member-view-name">{member?.fullName || "Member"}</h3>
+  </div>
         <dl className="member-view-fields">
           {fields.map(([label, value]) => (
             <div key={label}>

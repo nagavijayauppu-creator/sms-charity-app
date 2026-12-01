@@ -35,6 +35,8 @@ export default function useMembers(initialSearch = "") {
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
   const [validationErrors, setValidationErrors] = useState({});
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
+const [photoPreview, setPhotoPreview] = useState("");
   const [totalMembers, setTotalMembers] = useState(0);
   const [permanentIdsCompletedCount, setPermanentIdsCompletedCount] = useState(null);
   const contributionYear = Number(indiaYear.format(new Date()));
@@ -89,6 +91,7 @@ export default function useMembers(initialSearch = "") {
           id: item._id,
           userId: item.user?._id,
           memberId: item.memberId,
+          photo: item.photo || "",
           fullName: item.user?.fullName || "",
           email: item.user?.email || "",
           role: item.user?.role || "",
@@ -239,6 +242,68 @@ export default function useMembers(initialSearch = "") {
       }));
     }
   };
+  // =====================================
+// MEMBER PHOTO CHANGE
+// =====================================
+
+const handlePhotoChange = (e) => {
+  const file = e.target.files?.[0];
+
+  if (!file) return;
+
+  // Allow only image files
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!allowedTypes.includes(file.type)) {
+    notify("Please select a JPG, PNG, or WEBP image.", "danger");
+    e.target.value = "";
+    return;
+  }
+
+  // Maximum file size: 10 MB
+  const maxSize = 10 * 1024 * 1024;
+
+  if (file.size > maxSize) {
+    notify("Photo size must not exceed 10 MB.", "danger");
+    e.target.value = "";
+    return;
+  }
+
+  setSelectedPhoto(file);
+  setPhotoPreview(URL.createObjectURL(file));
+};
+// =====================================
+// UPLOAD PHOTO TO CLOUDINARY
+// =====================================
+
+const uploadPhotoToCloudinary = async (file) => {
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+  if (!cloudName || !uploadPreset) {
+    throw new Error("Cloudinary configuration is missing.");
+  }
+
+  const uploadData = new FormData();
+  uploadData.append("file", file);
+  uploadData.append("upload_preset", uploadPreset);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+    {
+      method: "POST",
+      body: uploadData,
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error?.message || "Photo upload failed.");
+  }
+
+  return result.secure_url;
+};
 
   // =====================================
   // BLUR VALIDATION
@@ -264,6 +329,8 @@ export default function useMembers(initialSearch = "") {
     setFormData({ ...emptyForm });
     setValidationErrors({});
     setIsModalOpen(true);
+    setSelectedPhoto(null);
+setPhotoPreview("");
   };
 
   // =====================================
@@ -277,6 +344,8 @@ export default function useMembers(initialSearch = "") {
       ...emptyForm,
       ...member,
     });
+    setSelectedPhoto(null);
+setPhotoPreview(member.photo || "");
 
     setValidationErrors({});
     setIsModalOpen(true);
@@ -291,6 +360,8 @@ export default function useMembers(initialSearch = "") {
     setEditingId(null);
     setFormData({ ...emptyForm });
     setValidationErrors({});
+    setSelectedPhoto(null);
+setPhotoPreview("");
   };
 
   // =====================================
@@ -306,6 +377,11 @@ export default function useMembers(initialSearch = "") {
 
     setSaving(true);
     try {
+      let photoUrl = formData.photo || "";
+
+if (selectedPhoto) {
+  photoUrl = await uploadPhotoToCloudinary(selectedPhoto);
+}
       const memberData = {
         fullName: formData.fullName.trim(),
         email: formData.email.trim(),
@@ -320,6 +396,7 @@ export default function useMembers(initialSearch = "") {
           state: formData.state || "",
           pincode: formData.pinCode || "",
         },
+        photo: photoUrl,
       };
 
       if (editingId !== null) {
@@ -392,6 +469,9 @@ export default function useMembers(initialSearch = "") {
     validationErrors,
     handleInputChange,
     handleBlur,
+    selectedPhoto,
+photoPreview,
+handlePhotoChange,
     handleSubmit,
     openAddModal,
     openEditModal,

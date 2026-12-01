@@ -1,8 +1,4 @@
-import {
-  createBrowserRouter,
-  Navigate,
-  Outlet,
-} from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet } from "react-router-dom";
 
 import App from "../App.jsx";
 import Login from "../Pages/Login/Login.jsx";
@@ -10,6 +6,8 @@ import Signup from "../Pages/Signup/Signup.jsx";
 import ForgotPassword from "../Pages/ForgotPassword/ForgotPassword.jsx";
 import Dashboard from "../Pages/DashBoard/DashBoard.jsx";
 import Home from "../Pages/Home/Home.jsx";
+import GalleryViewAll from "../components/home/GalleryViewAll.jsx";
+import ProgramsViewAll from "../components/home/ProgramsViewAll.jsx";
 
 // Protected Route
 const ProtectedRoute = () => {
@@ -45,6 +43,14 @@ const router = createBrowserRouter([
       {
         index: true,
         element: <Home />,
+      },
+      {
+        path: "gallery/all",
+        element: <GalleryViewAll />,
+      },
+      {
+        path: "programs/all",
+        element: <ProgramsViewAll />,
       },
       {
         element: <PublicRoute />,
